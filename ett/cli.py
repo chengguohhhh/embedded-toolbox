@@ -15,6 +15,22 @@ from . import qformat as q_mod
 
 
 # ---------------------------------------------------------------- 输入处理
+def harden_stdout() -> None:
+    """让标准输出不会因为编码问题崩掉。
+
+    Windows 控制台默认编码可能是 cp1252（英文系统）或 cp936（中文系统），
+    往 cp1252 里写中文会抛 UnicodeEncodeError —— 工具还没开始干活就先崩了。
+    这里把错误策略改成 replace：编不出来的字符显示成问号，但程序照常跑完。
+
+    想要正常看到中文，设 ``PYTHONUTF8=1``，或者先 ``chcp 65001`` 切到 UTF-8。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass  # 被重定向成非 TextIOWrapper 之类，管不了就不管
+
+
 def _load_bytes(data: Optional[str], text: Optional[str], path: Optional[str]) -> bytes:
     """从 --data / --text / --file 三种来源里拿一段字节。"""
     given = [x for x in (data, text, path) if x]
@@ -132,7 +148,8 @@ def _cmd_frame(args) -> int:
 # ---------------------------------------------------------------- fft
 def _cmd_fft(args) -> int:
     if args.demo:
-        fs = args.fs
+        # --demo 不带 --fs 时给个默认采样率，否则下面除法会撞 None
+        fs = args.fs if args.fs else 1000.0
         n = fft_mod.next_pow2(args.n)
         amp_main = args.amp
         samples = [
@@ -330,6 +347,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    harden_stdout()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

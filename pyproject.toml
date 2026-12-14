@@ -7,7 +7,7 @@ name = "embedded-toolbox"
 version = "0.1.0"
 description = "嵌入式与信号处理常用小工具：CRC、串口帧、FFT、定点数、hexdump"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "chengguohhhh" }]
 keywords = ["embedded", "crc", "serial", "uart", "fft", "fixed-point", "hexdump"]

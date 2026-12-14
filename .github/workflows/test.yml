@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Windows runner 的控制台默认是 cp1252，输出中文会抛 UnicodeEncodeError。
+# 打开 UTF-8 模式，日志能正常显示中文，也顺便验证代码在 UTF-8 下没问题。
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   test:
     name: py${{ matrix.python }} / ${{ matrix.os }}
@@ -18,12 +24,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        # 3.9 已 EOL，且 ubuntu-latest(26.04) 的 tool cache 里已经装不上 3.9
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
 

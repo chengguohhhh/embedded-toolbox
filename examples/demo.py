@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ett.crc import crc, get_spec  # noqa: E402
+from ett.cli import harden_stdout  # noqa: E402
 from ett.fft import amplitude_spectrum, find_peaks  # noqa: E402
 from ett.frame import FrameConfig, StreamParser, decode, encode  # noqa: E402
 from ett.hexdump import dump, from_hex, parse, to_c_array, to_hex  # noqa: E402
@@ -188,6 +189,7 @@ def demo_hexdump() -> None:
 
 
 def main() -> int:
+    harden_stdout()
     print("embedded-toolbox 端到端演示")
     print(f"Python {sys.version.split()[0]}，项目根目录 {ROOT}")
 

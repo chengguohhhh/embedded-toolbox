@@ -1,7 +1,7 @@
 # embedded-toolbox
 
 [![tests](https://github.com/chengguohhhh/embedded-toolbox/actions/workflows/test.yml/badge.svg)](https://github.com/chengguohhhh/embedded-toolbox/actions/workflows/test.yml)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-brightgreen)](pyproject.toml)
 
@@ -186,10 +186,12 @@ python -m ett fft --file your_data.csv --fs 2000 --peaks 5
 python -m unittest discover -s tests -t . -v
 ```
 
-94 个用例。CRC 部分对每种规格验 reveng catalogue 的 check 值，并拿查表实现和
-逐位实现互相对照；FFT 部分把正弦频率放在 bin 上，所以幅值可以拿精确值比。
+110 个用例。CRC 部分对每种规格验 reveng catalogue 的 check 值，并拿查表实现和
+逐位实现互相对照；FFT 部分把正弦频率放在 bin 上，所以幅值可以拿精确值比；
+`tests/test_cli.py` 起子进程跑命令行，其中几个用例故意把输出编码设成 cp1252，
+模拟英文 Windows 控制台。
 
-CI 在 Python 3.9–3.13 × Ubuntu/Windows 上跑这套测试，另外验证 `pip install -e .`
+CI 在 Python 3.10–3.14 × Ubuntu/Windows 上跑这套测试，另外验证 `pip install -e .`
 之后的 `ett` 命令能正常启动，并跑一遍命令行冒烟测试和 `examples/demo.py`。
 
 ## 已知限制
@@ -198,6 +200,9 @@ CI 在 Python 3.9–3.13 × Ubuntu/Windows 上跑这套测试，另外验证 `pi
 - CRC 只覆盖 8/16/32 位，`width < 8` 的情况（比如 CRC-5/USB）没做。
 - 帧格式是「SOF + 长度 + 载荷 + CRC」这一种结构，带转义（如 HDLC 的 `0x7D` 转义）的协议不支持。
 - 过零估频只对接近纯正弦的信号靠谱，是给快速核对用的，不能当测频仪。
+- **Windows 控制台看中文**：英文版 Windows 的默认控制台编码是 cp1252，中文会显示成问号。
+  程序不会崩（已经做了兜底），但要正常显示得先 `chcp 65001`，或者设 `PYTHONUTF8=1`。
+- Python 3.9 及更早不支持，那几个版本已 EOL。
 
 ## License
 
