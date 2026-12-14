@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "embedded-toolbox"
+version = "0.1.0"
+description = "嵌入式与信号处理常用小工具：CRC、串口帧、FFT、定点数、hexdump"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "chengguohhhh" }]
+keywords = ["embedded", "crc", "serial", "uart", "fft", "fixed-point", "hexdump"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = []
+
+[project.scripts]
+ett = "ett.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/chengguohhhh/embedded-toolbox"
+
+[tool.setuptools]
+packages = ["ett"]
