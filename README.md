@@ -1,5 +1,10 @@
 # embedded-toolbox
 
+[![tests](https://github.com/chengguohhhh/embedded-toolbox/actions/workflows/test.yml/badge.svg)](https://github.com/chengguohhhh/embedded-toolbox/actions/workflows/test.yml)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![deps](https://img.shields.io/badge/dependencies-0-brightgreen)](pyproject.toml)
+
 调串口、看频谱、算 CRC 的时候，手上经常没有现成的脚本。这个仓库把这类零碎活儿收在一起，
 纯 Python 标准库实现，不用装 numpy，`git clone` 完就能跑。
 
@@ -159,6 +164,22 @@ $ python -m ett hexdump --text "AT+CMD"
 `ett.hexdump.parse()` 能反过来把别人贴的 hexdump 还原成 `bytes`，
 纯 hex 串（带不带 `0x`、逗号、冒号都行）也认。
 
+## 示例
+
+`examples/demo.py` 把五个模块串起来跑一遍，每段都核对结果，任何一项对不上就以非零码退出：
+
+```bash
+python examples/demo.py
+```
+
+里面有一份合成振动信号 `examples/data/vibration_50hz.csv`（2000 点 / 2 kHz，
+50 Hz 基频 + 二三次谐波 + 380 Hz 共振 + 噪声），用来演示找峰和窗函数对幅值读数的影响。
+`examples/README.md` 有窗函数选择的实测对比。换成自己的数据只要一列 CSV：
+
+```bash
+python -m ett fft --file your_data.csv --fs 2000 --peaks 5
+```
+
 ## 跑测试
 
 ```bash
@@ -167,6 +188,9 @@ python -m unittest discover -s tests -t . -v
 
 94 个用例。CRC 部分对每种规格验 reveng catalogue 的 check 值，并拿查表实现和
 逐位实现互相对照；FFT 部分把正弦频率放在 bin 上，所以幅值可以拿精确值比。
+
+CI 在 Python 3.9–3.13 × Ubuntu/Windows 上跑这套测试，另外验证 `pip install -e .`
+之后的 `ett` 命令能正常启动，并跑一遍命令行冒烟测试和 `examples/demo.py`。
 
 ## 已知限制
 

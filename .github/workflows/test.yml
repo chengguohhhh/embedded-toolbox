@@ -1,0 +1,55 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: py${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 语法检查
+        run: python -m compileall -q ett tests examples
+
+      - name: 单元测试
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: 安装并验证命令行入口
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          ett --help
+
+      - name: 命令行冒烟测试
+        shell: bash
+        run: |
+          python -m ett crc --list
+          python -m ett crc --data "01 03 00 00 00 0A" --spec crc16-modbus
+          python -m ett frame encode --text "hello"
+          python -m ett fft --demo --fs 1000 --n 512
+          python -m ett q --fmt Q1.15 --value 0.7
+          python -m ett hexdump --text "AT+CMD"
+
+      - name: 跑一遍示例
+        shell: bash
+        run: python examples/demo.py
